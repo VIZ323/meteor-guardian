@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>陨界守护者</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #05070c;
+        overflow: hidden;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      #app {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* 画布铺满全屏(设计高度已按设备比例算好,不会变形)。
+           安全区不在这里让位 —— 那样会重新出现黑边;改由游戏内把顶部 HUD
+           下移 SAFE_TOP、底部元素上移 SAFE_BOTTOM 来避开刘海和 home 条。 */
+        background:
+          radial-gradient(ellipse at 50% 0%, #101826 0%, #05070c 70%);
+      }
+      /* 竖屏画布:严格保持 9:16,在安全区内等比缩放到最大(contain)。
+         【踩过的坑】原来写的是 height:100% + max-width:100%。
+         当按高度算出的宽度超过容器宽度时,max-width 会夹住宽度,
+         但 height 是显式值不会跟着缩 —— aspect-ratio 失效,画面被横向压扁。
+         实测 375×812 上比例只有 0.462(应为 0.5625),等于压到 82%。
+         正确写法:宽高都交给 auto,只用 max-* 约束,由内在比例决定实际尺寸。 */
+      /* 不写死 aspect-ratio:画布的 width/height 属性(= 设计分辨率 × dpr)
+         本身就带着正确的内在比例,交给它驱动即可。设计高度是按设备比例算出来的,
+         所以这里等比缩放的结果就是刚好满屏。 */
+      #game {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        background: #0a0e16;
+        box-shadow: 0 0 60px rgba(63, 224, 176, 0.08);
+        image-rendering: -webkit-optimize-contrast;
+      }
+      /* 桌面端给个边框感 */
+      /* 桌面端(比 9:16 更宽)给个边框感,同样只动 max-*,不写死尺寸 */
+      @media (min-aspect-ratio: 9/16) {
+        #game {
+          max-height: 96%;
+          border-radius: 14px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-BcTJGPOc.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game"></canvas>
+    </div>
+    <script>
+      // 真机诊断:任何未捕获错误直接显示到屏幕(黑屏时可见具体报错)
+      (function () {
+        function show(prefix, msg) {
+          var d = document.createElement('div')
+          d.style.cssText =
+            'position:fixed;left:0;right:0;top:60px;z-index:99999;padding:14px;background:#3a0d12;color:#ff9aa6;font:12px/1.5 monospace;white-space:pre-wrap;word-break:break-word;'
+          d.textContent = prefix + ': ' + msg
+          document.body.appendChild(d)
+        }
+        window.addEventListener('error', function (e) {
+          show('ERROR', (e.message || e.type) + '\n' + (e.filename || '') + ':' + (e.lineno || ''))
+        })
+        window.addEventListener('unhandledrejection', function (e) {
+          show('PROMISE', (e.reason && (e.reason.stack || e.reason.message)) || String(e.reason))
+        })
+      })()
+    </script>
+  </body>
+</html>
